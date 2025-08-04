@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  court-fetcher:
+    build: .
+    container_name: court-data-fetcher
+    ports:
+      - "5000:5000"
+    volumes:
+      - court_data:/app/court_data.db
+      - court_downloads:/app/downloads
+      - court_logs:/app/logs
+    environment:
+      - FLASK_ENV=production
+      - FLASK_DEBUG=False
+      - SECRET_KEY=change-this-secret-key
+      - DATABASE_URL=sqlite:///court_data.db
+      - BROWSER_HEADLESS=true
+      - LOG_LEVEL=INFO
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:5000/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+volumes:
+  court_data:
+  court_downloads:
+  court_logs:
